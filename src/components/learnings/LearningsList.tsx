@@ -99,7 +99,13 @@ export const LearningsList: React.FC<LearningsListProps> = ({
           </div>
 
           <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-slate">
-            <span className="text-teal font-semibold">{allArticles.length}</span> Notes Published
+            {isLoading ? (
+              <span className="inline-block h-4 w-28 rounded bg-teal/20 animate-pulse" />
+            ) : (
+              <>
+                <span className="text-teal font-semibold">{allArticles.length}</span> Notes Published
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -134,9 +140,13 @@ export const LearningsList: React.FC<LearningsListProps> = ({
             </div>
             <div className="rounded-lg border border-slate-dark/30 bg-navy-card/40 p-4">
               <span className="text-xs font-mono text-slate">CURATED ARTICLES</span>
-              <div className="mt-1 text-2xl font-bold font-mono text-slate-lightest">
-                {allArticles.length} Notes
-              </div>
+              {isLoading ? (
+                <div className="mt-2 h-7 w-24 rounded bg-slate-dark/50 animate-pulse" />
+              ) : (
+                <div className="mt-1 text-2xl font-bold font-mono text-slate-lightest">
+                  {allArticles.length} Notes
+                </div>
+              )}
             </div>
             <div className="rounded-lg border border-slate-dark/30 bg-navy-card/40 p-4">
               <span className="text-xs font-mono text-slate">DEPTH</span>
@@ -183,7 +193,9 @@ export const LearningsList: React.FC<LearningsListProps> = ({
               }`}
             >
               <span>ALL TOPICS</span>
-              <span className="text-[10px] opacity-80">({allArticles.length})</span>
+              {!isLoading && (
+                <span className="text-[10px] opacity-80">({allArticles.length})</span>
+              )}
             </button>
 
             {LEARNING_CATEGORIES.map((cat) => {
@@ -202,7 +214,9 @@ export const LearningsList: React.FC<LearningsListProps> = ({
                 >
                   {getCategoryIcon(cat.id)}
                   <span>{cat.label}</span>
-                  <span className="text-[10px] opacity-80">({count})</span>
+                  {!isLoading && (
+                    <span className="text-[10px] opacity-80">({count})</span>
+                  )}
                 </button>
               );
             })}
