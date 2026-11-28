@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { portfolioData } from "../data/portfolioData";
+import { learningArticles } from "../data/learningsData";
+import { learningsService } from "../services/learningsService";
 import { Mail, ArrowUpRight, BookOpen } from "lucide-react";
 import { GithubIcon, LinkedinIcon, LeetCodeIcon } from "./Icons";
 
@@ -15,6 +17,19 @@ export const HeaderSidebar: React.FC<HeaderSidebarProps> = ({
   onNavigateToLearnings,
 }) => {
   const { personal } = portfolioData;
+  const [notesCount, setNotesCount] = useState<number>(learningArticles.length);
+
+  useEffect(() => {
+    let isMounted = true;
+    learningsService.getAllLearnings().then((data) => {
+      if (isMounted && Array.isArray(data) && data.length > 0) {
+        setNotesCount(data.length);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const navItems = [
     { id: "about", label: "ABOUT" },
@@ -128,13 +143,13 @@ export const HeaderSidebar: React.FC<HeaderSidebarProps> = ({
 
           {onNavigateToLearnings && (
             <button
-              onClick={onNavigateToLearnings}
+              onClick={() => onNavigateToLearnings()}
               className="group inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono font-semibold tracking-wider text-slate-lightest border border-slate-dark/50 bg-navy-card/60 rounded hover:border-teal/60 hover:text-teal hover:bg-teal/10 transition-all duration-200"
             >
               <BookOpen className="w-3.5 h-3.5 text-teal" />
               <span>LEARNINGS</span>
               <span className="rounded bg-teal/20 px-1.5 py-0.2 text-[9px] text-teal font-bold">
-                6 NOTES
+                {notesCount} {notesCount === 1 ? "NOTE" : "NOTES"}
               </span>
             </button>
           )}

@@ -85,7 +85,8 @@ export function App() {
   }, [view]);
 
   const handleNavigateToLearnings = (slug?: string) => {
-    window.location.hash = slug ? `#learnings/${slug}` : "#learnings";
+    const targetSlug = typeof slug === "string" ? slug : undefined;
+    window.location.hash = targetSlug ? `#learnings/${targetSlug}` : "#learnings";
     setView("learnings");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
