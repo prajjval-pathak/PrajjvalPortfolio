@@ -23,12 +23,14 @@ import {
 
 interface LearningsListProps {
   articles?: LearningArticle[];
+  isLoading?: boolean;
   onSelectArticle: (slug: string) => void;
   onBackToPortfolio: () => void;
 }
 
 export const LearningsList: React.FC<LearningsListProps> = ({
   articles,
+  isLoading = false,
   onSelectArticle,
   onBackToPortfolio,
 }) => {
@@ -209,7 +211,36 @@ export const LearningsList: React.FC<LearningsListProps> = ({
 
         {/* Article Cards Grid */}
         <section>
-          {filteredArticles.length === 0 ? (
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="flex flex-col justify-between rounded-xl border border-slate-dark/30 bg-navy-card/30 p-6 sm:p-7 animate-pulse"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <div className="h-5 w-16 rounded-full bg-teal/15" />
+                      <div className="h-3.5 w-28 rounded bg-slate-dark/40" />
+                    </div>
+                    <div className="h-6 w-4/5 rounded bg-slate-dark/50 mb-2" />
+                    <div className="h-6 w-3/5 rounded bg-slate-dark/40 mb-4" />
+                    <div className="space-y-2">
+                      <div className="h-3.5 w-full rounded bg-slate-dark/30" />
+                      <div className="h-3.5 w-5/6 rounded bg-slate-dark/30" />
+                    </div>
+                  </div>
+                  <div className="mt-6 pt-4 border-t border-slate-dark/20 flex items-center justify-between">
+                    <div className="flex gap-1.5">
+                      <div className="h-4 w-12 rounded bg-slate-dark/40" />
+                      <div className="h-4 w-14 rounded bg-slate-dark/40" />
+                    </div>
+                    <div className="h-4 w-20 rounded bg-teal/20" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : filteredArticles.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-dark/50 p-12 text-center">
               <BookOpen className="mx-auto h-10 w-10 text-slate" />
               <h3 className="mt-4 text-base font-semibold text-slate-lightest">

@@ -2,6 +2,37 @@ import { LearningArticle, learningArticles } from "../data/learningsData";
 import { getSupabaseClient, isSupabaseConfigured } from "../lib/supabase";
 
 const LOCAL_CUSTOM_ARTICLES_KEY = "prajjval_portfolio_custom_articles";
+const CACHED_ARTICLES_KEY = "prajjval_portfolio_cached_articles";
+const CACHED_COUNT_KEY = "prajjval_portfolio_cached_count";
+
+function saveCachedArticles(articles: LearningArticle[]) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(CACHED_ARTICLES_KEY, JSON.stringify(articles));
+    localStorage.setItem(CACHED_COUNT_KEY, String(articles.length));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function saveCachedCount(count: number) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(CACHED_COUNT_KEY, String(count));
+  } catch {
+    // ignore
+  }
+}
+
+function invalidateCache() {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(CACHED_ARTICLES_KEY);
+    localStorage.removeItem(CACHED_COUNT_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 // Helper: load client-side custom articles stored in localStorage
 function getLocalCustomArticles(): LearningArticle[] {
@@ -60,6 +91,61 @@ function mapDbRowToArticle(row: Record<string, unknown>): LearningArticle {
 
 export const learningsService = {
   /**
+   * Synchronously read cached articles from localStorage (for instant 0ms UI rendering).
+   */
+  getCachedArticles(): LearningArticle[] | null {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = localStorage.getItem(CACHED_ARTICLES_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Synchronously read cached note count from localStorage.
+   */
+  getCachedCount(): number | null {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = localStorage.getItem(CACHED_COUNT_KEY);
+      if (!raw) return null;
+      const num = parseInt(raw, 10);
+      return Number.isFinite(num) && num > 0 ? num : null;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Lightweight HEAD/count query so the sidebar badge doesn't download full article JSONB.
+   */
+  async getLearningsCount(): Promise<number> {
+    const supabase = getSupabaseClient();
+
+    if (supabase && isSupabaseConfigured()) {
+      try {
+        const { count, error } = await supabase
+          .from("learnings")
+          .select("slug", { count: "exact", head: true });
+
+        if (!error && typeof count === "number") {
+          saveCachedCount(count);
+          return count;
+        }
+      } catch (err) {
+        console.warn("Supabase count fetch failed, falling back:", err);
+      }
+    }
+
+    const fallback = await this.getAllLearnings();
+    return fallback.length;
+  },
+
+  /**
    * Fetch all learning articles.
    * If Supabase is connected, fetches from database.
    * Falls back seamlessly to seed articles + local drafts.
@@ -75,7 +161,9 @@ export const learningsService = {
           .order("created_at", { ascending: false });
 
         if (!error && data && data.length > 0) {
-          return data.map(mapDbRowToArticle);
+          const mapped = data.map(mapDbRowToArticle);
+          saveCachedArticles(mapped);
+          return mapped;
         }
       } catch (err) {
         console.warn("Supabase fetch failed, falling back to static/local data:", err);
@@ -109,6 +197,7 @@ export const learningsService = {
 
     // 1. Always update local storage so user has immediate offline access
     saveLocalCustomArticle(article);
+    invalidateCache();
 
     // 2. If Supabase is active, upsert to database
     if (supabase && isSupabaseConfigured()) {
@@ -149,6 +238,7 @@ export const learningsService = {
    */
   async deleteLearning(slug: string): Promise<{ success: boolean; error?: string }> {
     deleteLocalCustomArticle(slug);
+    invalidateCache();
 
     const supabase = getSupabaseClient();
     if (supabase && isSupabaseConfigured()) {
