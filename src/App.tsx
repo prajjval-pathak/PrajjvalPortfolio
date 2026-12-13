@@ -164,13 +164,7 @@ export function App() {
                         </span>
                       </div>
                       <p className="mt-1 text-xs sm:text-sm text-slate-light leading-relaxed">
-                        Deep-dives on{" "}
-                        <span className="text-teal font-medium">LLD</span>,{" "}
-                        <span className="text-teal font-medium">HLD</span>,{" "}
-                        <span className="text-teal font-medium">DS</span>,{" "}
-                        <span className="text-teal font-medium">AI & RAG</span>,{" "}
-                        <span className="text-teal font-medium">.NET</span>, and{" "}
-                        <span className="text-teal font-medium">JS</span>.
+                        Engineering notes, random learnings, and technical deep-dives.
                       </p>
                     </div>
                   </div>

@@ -1,8 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { portfolioData } from "../data/portfolioData";
-import { learningArticles } from "../data/learningsData";
-import { learningsService } from "../services/learningsService";
-import { isSupabaseConfigured } from "../lib/supabase";
 import { Mail, ArrowUpRight, BookOpen } from "lucide-react";
 import { GithubIcon, LinkedinIcon, LeetCodeIcon } from "./Icons";
 
@@ -18,22 +15,6 @@ export const HeaderSidebar: React.FC<HeaderSidebarProps> = ({
   onNavigateToLearnings,
 }) => {
   const { personal } = portfolioData;
-  const [notesCount, setNotesCount] = useState<number | null>(() => {
-    if (!isSupabaseConfigured()) return learningArticles.length;
-    return learningsService.getCachedCount();
-  });
-
-  useEffect(() => {
-    let isMounted = true;
-    learningsService.getLearningsCount().then((count) => {
-      if (isMounted && typeof count === "number") {
-        setNotesCount(count);
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   const navItems = [
     { id: "about", label: "ABOUT" },
@@ -152,16 +133,6 @@ export const HeaderSidebar: React.FC<HeaderSidebarProps> = ({
             >
               <BookOpen className="w-3.5 h-3.5 text-teal" />
               <span>LEARNINGS</span>
-              {notesCount === null ? (
-                <span
-                  aria-label="Loading notes count"
-                  className="inline-block h-3.5 w-11 rounded bg-teal/20 animate-pulse"
-                />
-              ) : (
-                <span className="rounded bg-teal/20 px-1.5 py-0.2 text-[9px] text-teal font-bold">
-                  {notesCount} {notesCount === 1 ? "NOTE" : "NOTES"}
-                </span>
-              )}
             </button>
           )}
         </div>
