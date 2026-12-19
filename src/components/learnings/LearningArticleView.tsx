@@ -5,7 +5,6 @@ import {
   Calendar,
   Share2,
   Check,
-  Bookmark,
   CheckCircle2,
   ArrowRight,
   Hash,
@@ -13,7 +12,6 @@ import {
 import {
   LearningArticle,
   learningArticles,
-  LEARNING_CATEGORIES,
 } from "../../data/learningsData";
 import { CodeSnippetBlock } from "./CodeSnippetBlock";
 import { CalloutBlock } from "./CalloutBlock";
@@ -39,14 +37,6 @@ export const LearningArticleView: React.FC<LearningArticleViewProps> = ({
     currentIndex < learningArticles.length - 1
       ? learningArticles[currentIndex + 1]
       : null;
-
-  // Other articles in the same category
-  const relatedArticles = learningArticles.filter(
-    (a) => a.category === article.category && a.slug !== article.slug
-  );
-
-  // Active category meta
-  const categoryMeta = LEARNING_CATEGORIES.find((c) => c.id === article.category);
 
   // Track active section on scroll for Table of Contents
   useEffect(() => {
@@ -94,7 +84,7 @@ export const LearningArticleView: React.FC<LearningArticleViewProps> = ({
     <div className="min-h-screen text-slate">
       {/* Top Breadcrumb & Actions Bar */}
       <div className="sticky top-0 z-20 border-b border-slate-dark/30 bg-navy/90 backdrop-blur-md py-3 px-4 sm:px-8">
-        <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-5xl flex items-center justify-between gap-4">
           <button
             onClick={onBack}
             className="group flex items-center gap-2 text-xs font-mono text-slate hover:text-teal transition-colors"
@@ -124,90 +114,12 @@ export const LearningArticleView: React.FC<LearningArticleViewProps> = ({
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8 lg:py-12">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8 lg:py-12">
         <div className="lg:grid lg:grid-cols-12 lg:gap-10">
-          {/* Left Column: Topics & Digital Garden Explorer (Desktop) */}
-          <aside className="hidden lg:col-span-3 lg:block">
-            <div className="sticky top-20 space-y-6">
-              {/* Category Card */}
-              <div className="rounded-lg border border-slate-dark/40 bg-navy-card/40 p-4">
-                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-teal">
-                  Current Topic
-                </span>
-                <h3 className="mt-1 text-base font-bold text-slate-lightest">
-                  {categoryMeta?.fullName || article.category}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate">
-                  {categoryMeta?.description}
-                </p>
-              </div>
-
-              {/* All Topics Quick Switcher */}
-              <div className="rounded-lg border border-slate-dark/30 bg-navy-card/30 p-4">
-                <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-lightest mb-3 flex items-center gap-2">
-                  <Bookmark className="h-3.5 w-3.5 text-teal" />
-                  <span>Topics</span>
-                </h4>
-                <div className="space-y-1">
-                  {LEARNING_CATEGORIES.map((cat) => {
-                    const isCurrent = cat.id === article.category;
-                    const catArticles = learningArticles.filter((a) => a.category === cat.id);
-                    return (
-                      <button
-                        key={cat.id}
-                        onClick={() => {
-                          if (catArticles.length > 0) {
-                            onSelectArticle(catArticles[0].slug);
-                          }
-                        }}
-                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded text-xs transition-colors text-left ${
-                          isCurrent
-                            ? "bg-teal/10 text-teal font-medium"
-                            : "text-slate hover:text-slate-lightest hover:bg-navy-card"
-                        }`}
-                      >
-                        <span className="font-mono">{cat.id}</span>
-                        <span className="text-[10px] opacity-75">{catArticles.length} notes</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Related Notes in this Topic */}
-              {relatedArticles.length > 0 && (
-                <div className="rounded-lg border border-slate-dark/30 bg-navy-card/30 p-4">
-                  <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-lightest mb-3">
-                    More in {article.category}
-                  </h4>
-                  <ul className="space-y-2 text-xs">
-                    {relatedArticles.map((rel) => (
-                      <li key={rel.slug}>
-                        <button
-                          onClick={() => onSelectArticle(rel.slug)}
-                          className="hover:text-teal text-left line-clamp-2 transition-colors text-slate-light"
-                        >
-                          • {rel.title}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </aside>
-
           {/* Center Column: Main Article Body */}
-          <main className="lg:col-span-6 xl:col-span-7">
+          <main className="lg:col-span-9">
             {/* Metadata Pills */}
             <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono text-slate-light">
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                  categoryMeta?.accentColor || "text-teal bg-teal/10 border-teal/30"
-                }`}
-              >
-                {article.category}
-              </span>
               <span className="inline-flex items-center px-2 py-0.5 rounded border border-slate-dark/50 bg-navy-card/60 text-[11px] text-slate-light">
                 {article.difficulty}
               </span>
@@ -389,7 +301,7 @@ export const LearningArticleView: React.FC<LearningArticleViewProps> = ({
                     {prevArticle.title}
                   </span>
                   <span className="mt-1 text-xs text-slate font-mono">
-                    {prevArticle.category} · {prevArticle.readTime}
+                    {prevArticle.readTime}
                   </span>
                 </button>
               ) : (
@@ -409,7 +321,7 @@ export const LearningArticleView: React.FC<LearningArticleViewProps> = ({
                     {nextArticle.title}
                   </span>
                   <span className="mt-1 text-xs text-slate font-mono">
-                    {nextArticle.category} · {nextArticle.readTime}
+                    {nextArticle.readTime}
                   </span>
                 </button>
               )}
@@ -428,7 +340,7 @@ export const LearningArticleView: React.FC<LearningArticleViewProps> = ({
           </main>
 
           {/* Right Column: Sticky Table of Contents (Desktop) */}
-          <aside className="hidden xl:col-span-2 xl:block">
+          <aside className="hidden lg:col-span-3 lg:block">
             <div className="sticky top-20">
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-lightest mb-3 flex items-center gap-1.5">
                 <Hash className="h-3.5 w-3.5 text-teal" />
