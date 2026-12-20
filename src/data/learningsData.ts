@@ -100,6 +100,147 @@ export const LEARNING_CATEGORIES: LearningCategoryMeta[] = [
 ];
 
 export const learningArticles: LearningArticle[] = [
+  // SWIM IN RISING WATER (LEETCODE 778)
+  {
+    slug: "swim-in-rising-water-dijkstra-min-heap",
+    title: "Swim in Rising Water — Min-Heap (Dijkstra) Pathfinding",
+    category: "DS",
+    date: "Dec 2026",
+    readTime: "4 min read",
+    difficulty: "Intermediate",
+    summary:
+      "Solving LeetCode 778 (Swim in Rising Water) using a Min-Heap to greedily expand the lowest-elevation frontier cell and minimize the maximum height along the path from top-left to bottom-right.",
+    tags: ["DSA", "LeetCode 778", "Dijkstra", "Min-Heap", "Graphs", "JavaScript"],
+    keyTakeaways: [
+      "Think of each cell's value as the minimum water level needed to step into it; the path cost is the maximum elevation encountered along the way.",
+      "Using a Min-Heap keyed on path max-elevation guarantees the first time you pop the destination cell, you have the optimal minimum time.",
+      "Marking cells as visited on push avoids duplicate heap entries and works here because Dijkstra pops nodes in non-decreasing order of max-elevation.",
+      "Using a flat Uint8Array for visited state and hoisting directions outside the loop removes unnecessary string and array allocations.",
+    ],
+    sections: [
+      {
+        id: "problem-intuition",
+        title: "Problem & Intuition",
+        paragraphs: [
+          "Given an n x n grid where grid[r][c] is the elevation at cell (r, c), you start at (0, 0) and want to reach (n - 1, n - 1) in the least possible time. At time t, you can swim between adjacent 4-directional cells as long as both cells have elevation <= t.",
+          "Instead of searching over time values, reframe this as a shortest-path problem where the cost of a path is the maximum cell value visited along it. A Min-Heap (Dijkstra's variant) always expands the reachable cell with the smallest bottleneck elevation so far.",
+        ],
+        callout: {
+          type: "tip",
+          title: "Why marking visited on push is safe here",
+          text: "Unlike standard edge-sum Dijkstra, here every path to a cell has cost max(pathCost, cellElevation). Since the heap always pops the globally smallest pathCost first, the first time a cell is pushed from the minimum popped frontier is guaranteed to be optimal.",
+        },
+      },
+      {
+        id: "clean-solution",
+        title: "Clean & Optimized Solution",
+        paragraphs: [
+          "This cleaned-up version removes unused variables, hoists the direction offsets outside the loop, returns the popped bottleneck time directly, and uses a flat Uint8Array instead of string keys for visited tracking.",
+        ],
+        codeSnippet: {
+          language: "javascript",
+          title: "Optimized Min-Heap Solution (JavaScript)",
+          code: `const DIRECTIONS = [
+  [0, 1],
+  [0, -1],
+  [1, 0],
+  [-1, 0],
+];
+
+/**
+ * @param {number[][]} grid
+ * @return {number}
+ */
+var swimInWater = function (grid) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const visited = new Uint8Array(rows * cols);
+  const minHeap = new MinHeap((entry) => entry[2]);
+
+  minHeap.push([0, 0, grid[0][0]]);
+  visited[0] = 1;
+
+  while (!minHeap.isEmpty()) {
+    const [r, c, time] = minHeap.pop();
+
+    if (r === rows - 1 && c === cols - 1) {
+      return time;
+    }
+
+    for (const [dr, dc] of DIRECTIONS) {
+      const nextRow = r + dr;
+      const nextCol = c + dc;
+
+      if (nextRow < 0 || nextRow >= rows || nextCol < 0 || nextCol >= cols) {
+        continue;
+      }
+
+      const key = nextRow * cols + nextCol;
+      if (visited[key]) continue;
+
+      visited[key] = 1;
+      minHeap.push([nextRow, nextCol, Math.max(time, grid[nextRow][nextCol])]);
+    }
+  }
+};`,
+        },
+      },
+      {
+        id: "original-submission",
+        title: "My Original Submitted Solution",
+        paragraphs: [
+          "Here is the original submission verbatim for reference. The core Min-Heap traversal logic was already spot-on; the optimized version above simply trims the unused maxT and res variables, avoids reallocating the directions array inside the loop, and replaces string-based Set keys with a typed array.",
+        ],
+        codeSnippet: {
+          language: "javascript",
+          title: "Original Submission (JavaScript)",
+          code: `/**
+ * @param {number[][]} grid
+ * @return {number}
+ */
+var swimInWater = function(grid) {
+    //Traverse to the The End by maintaing MinHeap And The res Will be Max we Found in the path
+    const ro=grid.length
+    const co=grid[0].length
+    const maxT=null
+    const minHeap=new MinHeap((a)=>a[2])
+    const visSet=new Set()//To maintian paths already In Heap
+    minHeap.push([0,0,grid[0][0]])
+    visSet.add('0,0')
+    let res=0
+    while(!minHeap.isEmpty())
+    {
+        const [r,c,wei]=minHeap.pop()
+        if(r==ro-1 && c==co-1){
+            return Math.max(wei,res)
+        }
+        const trav=[[0,1],[0,-1],[1,0],[-1,0]]
+        for(const [nr,nc] of trav)
+        {
+            const row=r+nr
+            const col=c+nc
+            if(row<0 || row>=ro || col<0 || col>=co || visSet.has(\`\${row},\${col}\`))
+            {
+                    continue
+            }
+            minHeap.push([row,col,Math.max(grid[row][col],wei)])
+            visSet.add(\`\${row},\${col}\`)
+        }
+    }
+};`,
+        },
+      },
+      {
+        id: "complexity",
+        title: "Complexity Analysis",
+        bulletPoints: [
+          "Time Complexity: O(N² log N) — each of the N² cells is pushed and popped from the Min-Heap at most once, with each heap operation taking O(log(N²)) = O(log N).",
+          "Space Complexity: O(N²) — for the visited array and the Min-Heap holding frontier cells.",
+        ],
+      },
+    ],
+  },
+
   // 1. LLD ARTICLE: FILE SYSTEM DESIGN
   {
     slug: "lld-filesystem-design-facade-composite-patterns",
