@@ -43,9 +43,11 @@ export const portfolioData = {
     phone: "+91-8827849718",
     location: "Bengaluru / Indore, India",
     resumeUrl:
-      "https://drive.google.com/file/d/1VPOfpJJ3SzIY6GWe-tCgzGWyeyE-Tna6/view",
+      "https://drive.google.com/file/d/153jQGT8utpFdpXrSS0hkZumEwPSqQV5W/view",
+    resumeDownloadUrl:
+      "https://drive.google.com/uc?export=download&id=153jQGT8utpFdpXrSS0hkZumEwPSqQV5W",
     resumeEmbedUrl:
-      "https://drive.google.com/file/d/1VPOfpJJ3SzIY6GWe-tCgzGWyeyE-Tna6/preview",
+      "https://drive.google.com/file/d/153jQGT8utpFdpXrSS0hkZumEwPSqQV5W/preview",
     social: {
       github: "https://github.com/prajjval-pathak",
       linkedin: "https://www.linkedin.com/in/prajjval-pathak-292658190",
@@ -228,6 +230,8 @@ export const portfolioData = {
       skills: [
         "Google Gemini API",
         "OpenAI API",
+        "OpenAI Codex",
+        "Google Antigravity",
         "ChatGPT",
         "GitHub Copilot",
         "Cursor AI",
@@ -253,4 +257,99 @@ export const portfolioData = {
       period: "2017 – 2018",
     },
   ],
+
+  resume: {
+    location: "Indore, India",
+    skills: [
+      {
+        label: "Languages",
+        value: "C# (.NET Framework/Core), JavaScript (ES6+), TypeScript",
+      },
+      {
+        label: "Frameworks/Libraries",
+        value: "ReactJS, Redux Toolkit, ASP.NET MVC/Core, Oracle APEX",
+      },
+      {
+        label: "Databases",
+        value: "SQL Server, Oracle 19c (PL/SQL)",
+      },
+      {
+        label: "Front-end",
+        value: "HTML5, CSS3, REST, JSON, jQuery, AJAX",
+      },
+      {
+        label: "Testing",
+        value: "xUnit, Moq",
+      },
+      {
+        label: "Tools",
+        value:
+          "Git, GitHub, Azure DevOps, VS Code, Postman, Swagger, OpenAI Codex, Google Antigravity, GitHub Copilot, Cursor AI",
+      },
+      {
+        label: "Other",
+        value: "MVC Architecture, Design Patterns, Agile, Cross-functional Collaboration",
+      },
+    ],
+    experiences: [
+      {
+        company: "Oracle",
+        role: "Software Developer 2",
+        location: "Bengaluru",
+        period: "Mar 2025 – Present",
+        bullets: [
+          "Designed and scaled a multi-tenant Design & Risk Management platform using ASP.NET Core, ReactJS/Redux, SQL Server, serving 500+ enterprise clients, 8,000+ users, and 4,000+ daily active users.",
+          "Implemented layered backend architecture (Controllers → Services → Repositories → SQL) exposing secure REST APIs for decision workflows, risk tracking, reporting, and enterprise configuration.",
+          "Engineered fine-grained Role-Based Access Control (RBAC) ensuring strict tenant-level data isolation across 500+ client organizations.",
+          "Optimized high-volume SQL queries and stored procedures, improving backend processing performance by 70% under production workloads.",
+          "Migrated legacy Excel/OneNote-based consultant workflows into a centralized web platform, enabling structured audit trails and real-time collaboration at scale.",
+          "Built dynamic React-based decision capture and risk exposure modules used by 4,000+ daily active users, improving workflow standardization and compliance visibility.",
+          "Developed audit logging and automated reporting pipelines, eliminating manual tracking and strengthening enterprise compliance operations.",
+        ],
+      },
+      {
+        company: "Tata Consultancy Services (Client: Humana)",
+        role: "Software Engineer",
+        location: "Indore",
+        period: "Jul 2022 – Feb 2025",
+        bullets: [
+          "Built scalable modules using C# (.NET Core Web API) for a healthcare authorization system, designing REST-based content flows and data validation pipelines.",
+          "Developed responsive UI screens using ReactJS, HTML, CSS, AJAX, ensuring compatibility with dynamic, API-driven content structures.",
+          "Implemented componentized front-end architecture suitable for future headless CMS adoption.",
+          "Led debugging and production issue resolution across front-end and backend, providing complete full-stack fixes.",
+          "Delivered secure and maintainable services, leveraging MVC patterns and modular code structure.",
+          "Performed unit testing with xUnit + Moq, ensuring stable releases and 80%+ test coverage.",
+          "Worked closely with cross-functional teams—QA, product, analysts, and UI/UX—to ship features in Agile sprints.",
+        ],
+      },
+    ],
+    projects: [
+      {
+        title: "WealthWise – Finance App",
+        liveUrl: "https://fin-app-jade.vercel.app/",
+        githubUrl: "https://github.com/prajjval-pathak/Fin_App",
+        bullets: [
+          "Architected a high-performance full-stack financial platform utilizing a Headless CMS architecture and RESTful micro-services to deliver equity data.",
+          "Engineered an AI-driven stock analysis engine by integrating Google Gemini 3.1 Flash-Lite, enabling automated fundamental analysis and risk assessment reports for 50+ tickers.",
+          "Engineered custom ASP.NET Core Middleware for rate-limiting and input sanitization to secure unauthenticated endpoints against API quota exhaustion and prompt injection.",
+          "Built a modular frontend using TypeScript, consuming a layered backend (Controller-Service-Repository) to ensure high maintainability and 100% type safety.",
+        ],
+      },
+      {
+        title: "Game Discovery App",
+        liveUrl: "https://game-discover.vercel.app/",
+        githubUrl: "https://github.com/prajjval-pathak/Game-Discovery",
+        bullets: [
+          "Built a React + TypeScript project using data-driven rendering patterns similar to headless CMS content delivery.",
+          "Engineered a modular data-fetching layer using TypeScript Generics and Custom Hooks, centralizing API logic and reducing redundant code by 60% across the application.",
+          "Leveraged Component Composition and Conditional Rendering to build a feature-rich platform including Dark Mode, dynamic theme switching, and modular asset handling (e.g., tailored icons for 7+ gaming platforms).",
+          "Enforced strict typing across all API responses and component props, significantly reducing runtime errors and improving codebase maintainability.",
+        ],
+      },
+    ],
+    certifications: [
+      "Microsoft Certified: Azure Fundamentals (AZ-900)",
+      "Azure Developer (AZ-204)",
+    ],
+  },
 };
