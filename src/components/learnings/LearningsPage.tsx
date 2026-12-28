@@ -41,31 +41,53 @@ export const LearningsPage: React.FC<LearningsPageProps> = ({
     };
   }, []);
 
-  // Sync with URL hash
+  // Sync with URL pathname (with legacy hash fallback)
   useEffect(() => {
-    const parseHash = () => {
+    const parseLocation = () => {
+      const path = window.location.pathname.replace(/\/+$/, "") || "/";
+      if (path.startsWith("/learnings/")) {
+        const slug = path.slice("/learnings/".length).trim();
+        setSelectedSlug(slug ? decodeURIComponent(slug) : null);
+        return;
+      }
+      if (path === "/learnings") {
+        setSelectedSlug(null);
+        return;
+      }
+
       const hash = window.location.hash;
       if (hash.startsWith("#learnings/")) {
-        const slug = hash.replace("#learnings/", "").trim();
-        setSelectedSlug(slug || null);
+        const slug = hash.slice("#learnings/".length).trim();
+        setSelectedSlug(slug ? decodeURIComponent(slug) : null);
       } else if (hash === "#learnings" || hash.startsWith("#learnings")) {
         setSelectedSlug(null);
       }
     };
 
-    parseHash();
-    window.addEventListener("hashchange", parseHash);
-    return () => window.removeEventListener("hashchange", parseHash);
+    parseLocation();
+    window.addEventListener("popstate", parseLocation);
+    window.addEventListener("hashchange", parseLocation);
+    return () => {
+      window.removeEventListener("popstate", parseLocation);
+      window.removeEventListener("hashchange", parseLocation);
+    };
   }, []);
 
   const handleSelectArticle = (slug: string) => {
     setSelectedSlug(slug);
-    window.location.hash = `#learnings/${slug}`;
+    const nextPath = `/learnings/${slug}`;
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, "", nextPath);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleBackToList = () => {
     setSelectedSlug(null);
-    window.location.hash = "#learnings";
+    if (window.location.pathname !== "/learnings") {
+      window.history.pushState(null, "", "/learnings");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const currentArticle: LearningArticle | undefined = selectedSlug

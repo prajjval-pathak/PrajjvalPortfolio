@@ -22,32 +22,66 @@ const AdminPortal = lazy(() =>
   }))
 );
 
+function getViewFromLocation(): "portfolio" | "learnings" | "admin" {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/admin" || path.startsWith("/admin/")) return "admin";
+  if (path === "/learnings" || path.startsWith("/learnings/")) return "learnings";
+
+  // Legacy hash URL support
+  const hash = window.location.hash;
+  if (hash.startsWith("#admin")) return "admin";
+  if (hash.startsWith("#learnings")) return "learnings";
+  return "portfolio";
+}
+
+function getSlugFromLocation(): string | null {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path.startsWith("/learnings/")) {
+    const slug = path.slice("/learnings/".length).trim();
+    return slug ? decodeURIComponent(slug) : null;
+  }
+
+  const hash = window.location.hash;
+  if (hash.startsWith("#learnings/")) {
+    const slug = hash.slice("#learnings/".length).trim();
+    return slug ? decodeURIComponent(slug) : null;
+  }
+  return null;
+}
+
 export function App() {
-  const [view, setView] = useState<"portfolio" | "learnings" | "admin">(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith("#admin")) return "admin";
-    if (hash.startsWith("#learnings")) return "learnings";
-    return "portfolio";
-  });
+  const [view, setView] = useState<"portfolio" | "learnings" | "admin">(
+    getViewFromLocation
+  );
   const [activeSection, setActiveSection] = useState<string>("about");
   const [isResumeOpen, setIsResumeOpen] = useState<boolean>(false);
 
-  // Sync route with URL hash
+  // Sync route with browser path (and normalize legacy hash URLs)
   useEffect(() => {
-    const handleHashChange = () => {
+    const syncRoute = () => {
       const hash = window.location.hash;
       if (hash.startsWith("#admin")) {
-        setView("admin");
-      } else if (hash.startsWith("#learnings")) {
-        setView("learnings");
-      } else {
-        setView("portfolio");
+        window.history.replaceState(null, "", "/admin");
+      } else if (hash.startsWith("#learnings/")) {
+        const slug = hash.slice("#learnings/".length).trim();
+        window.history.replaceState(
+          null,
+          "",
+          slug ? `/learnings/${slug}` : "/learnings"
+        );
+      } else if (hash === "#learnings") {
+        window.history.replaceState(null, "", "/learnings");
       }
+      setView(getViewFromLocation());
     };
 
-    handleHashChange();
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    syncRoute();
+    window.addEventListener("popstate", syncRoute);
+    window.addEventListener("hashchange", syncRoute);
+    return () => {
+      window.removeEventListener("popstate", syncRoute);
+      window.removeEventListener("hashchange", syncRoute);
+    };
   }, []);
 
   // Section observer for single-page portfolio scrolling
@@ -86,13 +120,18 @@ export function App() {
 
   const handleNavigateToLearnings = (slug?: string) => {
     const targetSlug = typeof slug === "string" ? slug : undefined;
-    window.location.hash = targetSlug ? `#learnings/${targetSlug}` : "#learnings";
+    const nextPath = targetSlug ? `/learnings/${targetSlug}` : "/learnings";
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, "", nextPath);
+    }
     setView("learnings");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleBackToPortfolio = () => {
-    window.location.hash = "#";
+    if (window.location.pathname !== "/" || window.location.hash) {
+      window.history.pushState(null, "", "/");
+    }
     setView("portfolio");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -123,7 +162,10 @@ export function App() {
             </div>
           }
         >
-          <LearningsPage onBackToPortfolio={handleBackToPortfolio} />
+          <LearningsPage
+            onBackToPortfolio={handleBackToPortfolio}
+            initialSlug={getSlugFromLocation()}
+          />
         </Suspense>
       ) : (
         <div className="mx-auto min-h-screen max-w-screen-xl px-6 py-12 font-sans md:px-12 md:py-20 lg:px-24 lg:py-0">

@@ -40,7 +40,13 @@ export const Footer: React.FC = () => {
       <div className="mt-6 flex items-center justify-between text-[11px] text-slate-dark/60 font-mono">
         <span>© {new Date().getFullYear()} Prajjval Pathak</span>
         <a
-          href="#admin"
+          href="/admin"
+          onClick={(e) => {
+            e.preventDefault();
+            window.history.pushState(null, "", "/admin");
+            window.dispatchEvent(new PopStateEvent("popstate"));
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
           className="hover:text-teal transition-colors opacity-30 hover:opacity-100 flex items-center gap-1"
           title="Admin Publishing Studio"
         >
