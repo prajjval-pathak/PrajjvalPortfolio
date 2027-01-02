@@ -1,6 +1,24 @@
 import React from "react";
 import { portfolioData } from "../data/portfolioData";
-import { Award, CheckCircle2 } from "lucide-react";
+import {
+  Award,
+  CheckCircle2,
+  Cpu,
+  Code2,
+  Layers,
+  Database,
+  ShieldCheck,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
+
+const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  "Languages & Core": Code2,
+  "Frameworks & Libraries": Layers,
+  "Databases & Cloud": Database,
+  "Architecture & Testing": ShieldCheck,
+  "AI & Modern Tools": Sparkles,
+};
 
 export const SkillsCertificationsSection: React.FC = () => {
   const { certifications, skillCategories } = portfolioData;
@@ -51,30 +69,35 @@ export const SkillsCertificationsSection: React.FC = () => {
 
         {/* Categorized Skills */}
         <div>
-          <h3 className="text-sm font-mono font-semibold uppercase tracking-wider text-slate-lightest mb-4">
-            Technical Arsenal
+          <h3 className="text-sm font-mono font-semibold uppercase tracking-wider text-slate-lightest mb-4 flex items-center gap-2">
+            <Cpu className="w-4 h-4 text-teal" />
+            <span>Technical Expertise</span>
           </h3>
           <div className="space-y-6">
-            {skillCategories.map((cat, idx) => (
-              <div
-                key={idx}
-                className="rounded-lg bg-navy-card/30 border border-navy-light/40 p-4"
-              >
-                <h4 className="text-xs font-mono font-semibold text-teal tracking-wider uppercase mb-3">
-                  // {cat.category}
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {cat.skills.map((skill, sIdx) => (
-                    <span
-                      key={sIdx}
-                      className="inline-flex items-center rounded-md bg-navy-light/50 hover:bg-teal/10 px-2.5 py-1 text-xs font-mono text-slate-lightest hover:text-teal border border-slate-dark/30 hover:border-teal/30 transition-colors"
-                    >
-                      {skill}
-                    </span>
-                  ))}
+            {skillCategories.map((cat, idx) => {
+              const Icon = CATEGORY_ICONS[cat.category] || Wrench;
+              return (
+                <div
+                  key={idx}
+                  className="rounded-lg bg-navy-card/30 border border-navy-light/40 p-4"
+                >
+                  <h4 className="text-xs font-mono font-semibold text-teal tracking-wider uppercase mb-3 flex items-center gap-2">
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{cat.category}</span>
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {cat.skills.map((skill, sIdx) => (
+                      <span
+                        key={sIdx}
+                        className="inline-flex items-center rounded-md bg-navy-light/50 hover:bg-teal/10 px-2.5 py-1 text-xs font-mono text-slate-lightest hover:text-teal border border-slate-dark/30 hover:border-teal/30 transition-colors"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
